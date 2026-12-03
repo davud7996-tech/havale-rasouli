@@ -10,7 +10,8 @@ h1{color:#ff6a00}
 .box{background:#1e1e1e;padding:15px;border-radius:15px;max-width:500px;margin:auto}
 input,select{width:95%;padding:12px;margin:8px 0;border-radius:10px;border:none;background:#2e2e2e;color:#fff;font-size:16px}
 button.main{width:100%;padding:13px;background:#ff6a00;border:none;border-radius:10px;color:#fff;font-size:18px}
-.item{background:#2e2e2e;margin:10px auto;padding:10px;border-radius:10px;max-width:500px}
+.item{background:#2e2e2e;margin:10px auto;padding:12px;border-radius:10px;max-width:500px}
+.send{background:#25D366;border:none;color:#fff;padding:8px 20px;border-radius:8px;margin-top:8px;font-size:15px}
 #total{margin:15px;color:#ff6a00;font-weight:bold}
 </style>
 </head>
@@ -48,17 +49,28 @@ function addHavale(){
  document.getElementById('amount').value='';
  render();
 }
+function sendHavale(i){
+ let h=havaleha[i];
+ let msg=`حواله رسولی\nفرستنده: ${h.s} - ${h.sp||''}\nگیرنده: ${h.r} - ${h.rp||''}\nمبلغ: ${h.m} ${h.c}\nتاریخ: ${h.tarikh||''}`;
+ let phone=(h.rp||'').replace(/\D/g,'');
+ let url=phone?`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`;
+ window.open(url,'_blank');
+}
 function render(){
  let q=document.getElementById('search').value||'';
  let list=document.getElementById('list');
  list.innerHTML='';
  let jam=0;
- havaleha.forEach((h)=>{
+ havaleha.forEach((h,i)=>{
   if(q==''||h.s.includes(q)||h.r.includes(q)){
    jam+=Number(h.m);
    let d=document.createElement('div');
    d.className='item';
-   d.innerHTML=`${h.s} به ${h.r}<br><small>${h.m} ${h.c} - ${h.tarikh||''}</small><br><small>فرستنده: ${h.sp||'-'} | گیرنده: ${h.rp||'-'}</small>`;
+   d.innerHTML=`${h.s} به ${h.r}<br><small>${h.m} ${h.c} - ${h.tarikh||''}</small><br><small>فرستنده: ${h.sp||'-'} | گیرنده: ${h.rp||'-'}</small><br>`;
+   let b=document.createElement('button');
+   b.className='send';b.textContent='ارسال';
+   b.onclick=()=>sendHavale(i);
+   d.appendChild(b);
    list.appendChild(d);
   }
  });
