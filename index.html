@@ -1,1 +1,51 @@
-
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حواله رسولی</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff6a00">
+<style>
+body{background:#0f0f0f;color:#fff;font-family:sans-serif;margin:0;padding:16px}
+h1{color:#ff6a00;text-align:center}
+.card{background:#1c1c1c;padding:16px;border-radius:12px;margin-bottom:16px}
+input,select,button{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:none;font-size:16px}
+input,select{background:#2a2a2a;color:#fff}
+button{background:#ff6a00;color:#fff;font-weight:bold}
+.item{background:#2a2a2a;padding:10px;border-radius:8px;margin:6px 0;display:flex;justify-content:space-between}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<h1>حواله رسولی</h1>
+<div class="card">
+<input id="from" placeholder="نام فرستنده">
+<input id="to" placeholder="نام گیرنده">
+<input id="amount" type="number" placeholder="مبلغ">
+<select id="currency"><option>افغانی</option><option>دالر</option><option>تومان</option></select>
+<button onclick="addHavaleh()">ثبت حواله</button>
+</div>
+<div id="list"></div>
+<script>
+let data = JSON.parse(localStorage.getItem('havaleh')||'[]');
+function show(){
+let box=document.getElementById('list');box.innerHTML='';
+data.forEach((h,i)=>{
+box.innerHTML+=`<div class="item"><div>${h.from} به ${h.to}<br><small>${h.amount} ${h.currency}</small></div><button style="width:auto" onclick="del(${i})">حذف</button></div>`;
+});
+}
+function addHavaleh(){
+let f=document.getElementById('from').value;
+let t=document.getElementById('to').value;
+let a=document.getElementById('amount').value;
+let c=document.getElementById('currency').value;
+if(!f||!t||!a)return alert('همه را پر کن');
+data.push({from:f,to:t,amount:a,currency:c});
+localStorage.setItem('havaleh',JSON.stringify(data));show();
+}
+function del(i){data.splice(i,1);localStorage.setItem('havaleh',JSON.stringify(data));show();}
+show();
+</script>
+</body>
+</html>
