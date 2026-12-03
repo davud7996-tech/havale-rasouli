@@ -3,84 +3,176 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ثبت و مدیریت حواله</title>
+<title>حواله رسولی</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="file_0000000021a881f6b403e3dd6372d071.png">
+<link rel="apple-touch-icon" href="file_0000000021a881f6b403e3dd6372d071.png">
+<meta name="theme-color" content="#ff7a00">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-body{font-family:tahoma;background:#1a1a1a;color:#fff;padding:15px}
-.box{background:#222;padding:15px;border-radius:12px;margin-bottom:15px}
-input,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box}
-#addBtn{width:100%;padding:12px;background:#ff7a00;border:none;border-radius:10px;font-size:16px;color:#fff}
-.factor{background:#fff;color:#111;border-radius:12px;padding:12px;margin:12px 0}
-.f-head{background:#ff7a00;color:#fff;padding:8px;border-radius:8px;text-align:center;margin-bottom:10px}
-.f-row{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid #eee}
-.send{width:100%;margin-top:10px;padding:10px;background:#2ecc71;border:none;border-radius:8px;color:#fff;font-size:15px}
-.sent{background:#999 !important}
-#total{text-align:center;margin-top:10px}
+*{box-sizing:border-box}
+body{font-family:tahoma;background:#121212;color:#fff;padding:12px;margin:0}
+.header{background:linear-gradient(135deg,#ff7a00,#ff9a2e);padding:15px;border-radius:14px;text-align:center;font-size:19px;font-weight:bold;margin-bottom:12px}
+.box{background:#1f1f1f;padding:14px;border-radius:14px;margin-bottom:12px}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#333;color:#fff;font-size:15px}
+.mainBtn{width:100%;padding:13px;background:#ff7a00;border:none;border-radius:11px;color:#fff;font-size:17px;margin-top:6px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:11px;border:none;border-radius:10px;background:#2a2a2a;color:#fff;font-size:15px}
+.tabs button.active{background:#ff7a00}
+.page{display:none}.page.active{display:block}
+.factor{background:#fff;color:#111;border-radius:14px;padding:0;margin:12px 0;overflow:hidden}
+.f-head{background:#ff7a00;color:#fff;padding:10px;text-align:center;font-weight:bold}
+.f-body{padding:10px 12px}
+.f-row{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid #eee;font-size:14px}
+.f-row span:first-child{color:#666}
+.stamp{text-align:center;background:#2ecc71;color:#fff;margin:10px;border-radius:8px;padding:9px}
+.sendBtn{width:calc(100% - 20px);margin:0 10px 10px;padding:10px;background:#2ecc71;border:none;border-radius:8px;color:#fff;font-size:15px}
+.delBtn{width:calc(100% - 20px);margin:0 10px 10px;padding:9px;background:#e74c3c;border:none;border-radius:8px;color:#fff}
+.totalBox{text-align:center;color:#ff7a00;font-weight:bold;margin:10px 0;font-size:17px}
+.small{font-size:13px;color:#aaa;text-align:center}
+.userBar{display:flex;justify-content:space-between;align-items:center;background:#1f1f1f;padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.userBar button{background:#333;color:#fff;border:none;border-radius:8px;padding:7px 12px}
 </style>
 </head>
 <body>
-
+<div class="header">حواله رسولی</div>
+<div id="loginPage" class="box">
+<h3 style="margin:0 0 8px;text-align:center">ورود مثل برنامه</h3>
+<div class="small">شماره موبایل را بزن، بعد کد ۴ رقمی را بزن</div>
+<input id="phone" placeholder="شماره موبایل">
+<button class="mainBtn" onclick="getCode()">دریافت کد</button>
+<div id="codeBox" style="display:none">
+<input id="code" placeholder="کد ۴ رقمی">
+<button class="mainBtn" onclick="doLogin()">ورود</button>
+<div class="small" id="codeHint"></div>
+</div>
+</div>
+<div id="app" style="display:none">
+<div class="userBar"><span id="userName"></span><button onclick="logout()">خروج</button></div>
+<div class="tabs">
+<button id="t1" class="active" onclick="switchTab('sabt')">ثبت</button>
+<button id="t2" onclick="switchTab('manage')">مدیریت</button>
+<button id="t3" onclick="switchTab('moshtari')">پیگیری مشتری</button>
+</div>
+<div id="sabt" class="page active">
 <div class="box">
-<input id="sender" placeholder="اسم فرستنده">
-<input id="receiver" placeholder="اسم گیرنده">
+<input id="sender" placeholder="نام فرستنده">
+<input id="receiver" placeholder="نام گیرنده">
 <input id="amount" type="number" placeholder="مبلغ">
-<input id="toman" type="number" placeholder="نرخ تومان">
-<input id="afghani" type="number" placeholder="نرخ افغانی">
-<button id="addBtn" onclick="addHavale()">ثبت حواله</button>
+<input id="rate" type="number" placeholder="نرخ تومان به افغانی">
+<button class="mainBtn" onclick="addHavale()">ثبت حواله</button>
 </div>
-
+<div id="sabtList"></div>
+</div>
+<div id="manage" class="page">
 <div class="box">
-<input id="search" placeholder="جست‌وجو اسم..." oninput="render()">
-<select id="filter" onchange="render()">
-<option value="all">همه</option>
-<option value="not">ارسال‌نشده</option>
-<option value="done">ارسال‌شده</option>
-</select>
-<div id="total"></div>
+<div style="text-align:center">مدیران: فیروز احمد شاهمیدی ، محمد داوود رسولی</div>
+<div class="small">این بخش فقط برای مدیر است</div>
+<input id="search" placeholder="جست‌وجو نام..." oninput="renderAll()">
+<select id="filter" onchange="renderAll()"><option value="all">همه</option><option value="not">ارسال‌نشده</option><option value="done">ارسال‌شده</option></select>
+<div class="totalBox" id="total"></div>
 </div>
-
-<div id="list"></div>
-
+<div id="manageList"></div>
+</div>
+<div id="moshtari" class="page">
+<div class="box">
+<input id="searchM" placeholder="نام خود را بنویسید..." oninput="renderMoshtari()">
+<div class="small">مشتری فقط فاکتور خودش را می‌بیند</div>
+</div>
+<div id="moshtariList"></div>
+</div>
+</div>
 <script>
-let havales = JSON.parse(localStorage.getItem('havales') || '[]');
+const MANAGERS=[{name:'فیروز احمد شاهمیدی',phone:'0913000001',code:'1111'},{name:'محمد داوود رسولی',phone:'0913000002',code:'2222'}];
+const CUSTOMER_CODE='1234';
+let havales=JSON.parse(localStorage.getItem('havales')||'[]');
+let currentUser=JSON.parse(localStorage.getItem('havale_user')||'null');
+function getCode(){
+let ph=document.getElementById('phone').value.trim();
+if(ph.length<10) return alert('شماره درست را بزن');
+let m=MANAGERS.find(x=>x.phone==ph);
+let c=m?m.code:CUSTOMER_CODE;
+localStorage.setItem('tempCode',c);
+localStorage.setItem('tempPhone',ph);
+document.getElementById('codeBox').style.display='block';
+document.getElementById('codeHint').textContent='کد تستی شما: '+c;
+}
+function doLogin(){
+let c=document.getElementById('code').value.trim();
+let real=localStorage.getItem('tempCode');
+let ph=localStorage.getItem('tempPhone');
+if(c!=real) return alert('کد اشتباه است');
+let m=MANAGERS.find(x=>x.phone==ph);
+currentUser=m?{phone:ph,name:m.name,isManager:true}:{phone:ph,name:'مشتری '+ph,isManager:false};
+localStorage.setItem('havale_user',JSON.stringify(currentUser));
+showApp();
+}
+function logout(){localStorage.removeItem('havale_user');location.reload();}
+function showApp(){
+if(!currentUser) return;
+document.getElementById('loginPage').style.display='none';
+document.getElementById('app').style.display='block';
+document.getElementById('userName').textContent=currentUser.name;
+if(!currentUser.isManager){document.getElementById('t1').style.display='none';document.getElementById('t2').style.display='none';switchTab('moshtari');}
+else{switchTab('sabt');}
+renderAll();
+}
+function switchTab(n){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+document.getElementById(n).classList.add('active');
+if(n=='sabt')document.getElementById('t1').classList.add('active');
+if(n=='manage')document.getElementById('t2').classList.add('active');
+if(n=='moshtari')document.getElementById('t3').classList.add('active');
+}
 function addHavale(){
-let s=sender.value.trim(), r=receiver.value.trim(), a=amount.value, t=toman.value, f=afghani.value;
-if(!s||!r||!a) return alert('اسم فرستنده، گیرنده و مبلغ لازم است');
-havales.push({sender:s, receiver:r, amount:a, toman:t, afghani:f, date:new Date().toLocaleDateString('fa'), num:1001+havales.length, sent:false});
+if(!currentUser||!currentUser.isManager) return alert('فقط مدیر می‌تواند ثبت کند');
+let s=sender.value.trim(),r=receiver.value.trim(),a=amount.value,ex=rate.value;
+if(!s||!r||!a) return alert('نام فرستنده، گیرنده و مبلغ لازم است');
+let max=havales.reduce((m,h)=>Math.max(m,h.num||1000),1000);
+havales.unshift({sender:s,receiver:r,amount:a,rate:ex,date:new Date().toLocaleDateString('fa-IR'),num:max+1,sent:false});
 localStorage.setItem('havales',JSON.stringify(havales));
-sender.value=receiver.value=amount.value=toman.value=afghani.value='';
-render();
+sender.value=receiver.value=amount.value=rate.value='';
+renderAll();
 }
-function sendHavale(i){
-havales[i].sent=true;
-localStorage.setItem('havales',JSON.stringify(havales));
-render();
+function sendHavale(i){havales[i].sent=true;localStorage.setItem('havales',JSON.stringify(havales));renderAll();}
+function delHavale(i){if(!confirm('حذف شود؟'))return;havales.splice(i,1);localStorage.setItem('havales',JSON.stringify(havales));renderAll();}
+function factorHTML(h,i,forManage){
+let btn=h.sent?'<div class="stamp">ارسال شد ✓</div>':'<button class="sendBtn" onclick="sendHavale('+i+')">ارسال</button>';
+if(!forManage&&!h.sent) btn='<div class="small" style="padding:10px">در حال پردازش</div>';
+if(!forManage&&h.sent) btn='<div class="stamp">ارسال شد ✓</div>';
+let del=forManage?'<button class="delBtn" onclick="delHavale('+i+')">حذف</button>':'';
+let rateShow=h.rate||h.afghani||h.toman||'-';
+return '<div class="factor"><div class="f-head">فاکتور شماره '+h.num+'</div><div class="f-body"><div class="f-row"><span>تاریخ</span><span>'+(h.date||'')+'</span></div><div class="f-row"><span>فرستنده</span><span>'+h.sender+'</span></div><div class="f-row"><span>گیرنده</span><span>'+h.receiver+'</span></div><div class="f-row"><span>مبلغ</span><span>'+h.amount+'</span></div><div class="f-row"><span>نرخ تومان به افغانی</span><span>'+rateShow+'</span></div></div>'+btn+del+'</div>';
 }
-function render(){
-let q=search.value.trim(), fl=filter.value;
-list.innerHTML='';
+function renderAll(){
+let sl=document.getElementById('sabtList');sl.innerHTML='';
+let ml=document.getElementById('manageList');if(ml)ml.innerHTML='';
+let q=document.getElementById('search')?document.getElementById('search').value.trim():'';
+let fl=document.getElementById('filter')?document.getElementById('filter').value:'all';
+let sum=0;
 havales.forEach((h,i)=>{
-if(fl=='done'&&!h.sent) return;
-if(fl=='not'&&h.sent) return;
-if(q && !(h.sender.includes(q)||h.receiver.includes(q))) return;
-let d=document.createElement('div');
-d.className='factor';
-d.innerHTML=`<div class="f-head">فاکتور شماره ${h.num}</div>
-<div class="f-row"><span>تاریخ</span><span>${h.date}</span></div>
-<div class="f-row"><span>فرستنده</span><span>${h.sender}</span></div>
-<div class="f-row"><span>گیرنده</span><span>${h.receiver}</span></div>
-<div class="f-row"><span>مبلغ</span><span>${h.amount}</span></div>
-<div class="f-row"><span>نرخ تومان</span><span>${h.toman}</span></div>
-<div class="f-row"><span>نرخ افغانی</span><span>${h.afghani}</span></div>`;
-let b=document.createElement('button');
-b.className='send'+(h.sent?' sent':'');
-b.textContent=h.sent?'ارسال شد':'ارسال';
-if(!h.sent) b.onclick=()=>sendHavale(i);
-d.appendChild(b);
-list.appendChild(d);
+sum+=Number(h.amount||0);
+if(i<20) sl.innerHTML+=factorHTML(h,i,true);
+let ok=true;
+if(fl=='done'&&!h.sent)ok=false;
+if(fl=='not'&&h.sent)ok=false;
+if(q&&!(h.sender.includes(q)||h.receiver.includes(q)))ok=false;
+if(ok&&ml)ml.innerHTML+=factorHTML(h,i,true);
 });
-total.textContent='جمع کل: '+havales.length+' حواله';
+document.getElementById('total').textContent='جمع کل: '+sum+' | تعداد: '+havales.length;
+renderMoshtari();
 }
-render();
+function renderMoshtari(){
+let box=document.getElementById('moshtariList');box.innerHTML='';
+let qm=document.getElementById('searchM').value.trim();
+if(!qm){box.innerHTML='<div class="small">نام خود را بنویس تا فاکتورت بیاید</div>';return;}
+havales.forEach((h,i)=>{if(h.sender.includes(qm)||h.receiver.includes(qm))box.innerHTML+=factorHTML(h,i,false);});
+if(!box.innerHTML)box.innerHTML='<div class="small">حواله‌ای پیدا نشد</div>';
+}
+if(currentUser) showApp();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 </script>
 </body>
-</html>
+  </html>
