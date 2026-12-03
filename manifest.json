@@ -11,12 +11,12 @@
   "theme_color": "#ff6a00",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "file_0000000021a881f6b403e3dd6372d071.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "file_00000000e52481f69a577f713af68278.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
