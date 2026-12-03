@@ -2,50 +2,69 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>حواله رسولی</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ff6a00">
 <style>
-body{background:#0f0f0f;color:#fff;font-family:sans-serif;margin:0;padding:16px}
-h1{color:#ff6a00;text-align:center}
-.card{background:#1c1c1c;padding:16px;border-radius:12px;margin-bottom:16px}
-input,select,button{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:none;font-size:16px}
-input,select{background:#2a2a2a;color:#fff}
-button{background:#ff6a00;color:#fff;font-weight:bold}
-.item{background:#2a2a2a;padding:10px;border-radius:8px;margin:6px 0;display:flex;justify-content:space-between}
-small{color:#aaa}
+body{background:#111;color:#fff;font-family:tahoma;text-align:center;padding:20px}
+h1{color:#ff6a00}
+.box{background:#1e1e1e;padding:15px;border-radius:15px;max-width:500px;margin:auto}
+input,select{width:95%;padding:12px;margin:8px 0;border-radius:10px;border:none;background:#2e2e2e;color:#fff;font-size:16px}
+button.main{width:100%;padding:13px;background:#ff6a00;border:none;border-radius:10px;color:#fff;font-size:18px}
+.item{background:#2e2e2e;margin:10px auto;padding:10px;border-radius:10px;max-width:500px}
+#total{margin:15px;color:#ff6a00;font-weight:bold}
 </style>
 </head>
 <body>
 <h1>حواله رسولی</h1>
-<div class="card">
-<input id="from" placeholder="نام فرستنده">
-<input id="to" placeholder="نام گیرنده">
+<div class="box">
+<input id="sender" placeholder="نام فرستنده">
+<input id="senderPhone" placeholder="شماره تلفن فرستنده">
+<input id="receiver" placeholder="نام گیرنده">
+<input id="receiverPhone" placeholder="شماره تلفن گیرنده">
 <input id="amount" type="number" placeholder="مبلغ">
-<select id="currency"><option>افغانی</option><option>دالر</option><option>تومان</option></select>
-<button onclick="addHavaleh()">ثبت حواله</button>
+<select id="currency"><option>افغانی</option><option>تومان</option><option>دلار</option></select>
+<button class="main" onclick="addHavale()">ثبت حواله</button>
 </div>
+<input id="search" placeholder="جست‌وجو..." oninput="render()" style="max-width:500px">
+<div id="total"></div>
 <div id="list"></div>
 <script>
-let data = JSON.parse(localStorage.getItem('havaleh')||'[]');
-function show(){
-let box=document.getElementById('list');box.innerHTML='';
-data.forEach((h,i)=>{
-box.innerHTML+=`<div class="item"><div>${h.from} به ${h.to}<br><small>${h.amount} ${h.currency}</small></div><button style="width:auto" onclick="del(${i})">حذف</button></div>`;
-});
+let havaleha = JSON.parse(localStorage.getItem('havaleha') || localStorage.getItem('data') || '[]');
+function addHavale(){
+ let s=document.getElementById('sender').value.trim();
+ let sp=document.getElementById('senderPhone').value.trim();
+ let r=document.getElementById('receiver').value.trim();
+ let rp=document.getElementById('receiverPhone').value.trim();
+ let m=document.getElementById('amount').value.trim();
+ let c=document.getElementById('currency').value;
+ if(!s||!r||!m){alert('نام فرستنده، گیرنده و مبلغ لازم است');return;}
+ let tarikh=new Date().toLocaleDateString('fa-AF');
+ havaleha.push({s,sp,r,rp,m,c,tarikh});
+ localStorage.setItem('havaleha',JSON.stringify(havaleha));
+ document.getElementById('sender').value='';
+ document.getElementById('senderPhone').value='';
+ document.getElementById('receiver').value='';
+ document.getElementById('receiverPhone').value='';
+ document.getElementById('amount').value='';
+ render();
 }
-function addHavaleh(){
-let f=document.getElementById('from').value;
-let t=document.getElementById('to').value;
-let a=document.getElementById('amount').value;
-let c=document.getElementById('currency').value;
-if(!f||!t||!a)return alert('همه را پر کن');
-data.push({from:f,to:t,amount:a,currency:c});
-localStorage.setItem('havaleh',JSON.stringify(data));show();
+function render(){
+ let q=document.getElementById('search').value||'';
+ let list=document.getElementById('list');
+ list.innerHTML='';
+ let jam=0;
+ havaleha.forEach((h)=>{
+  if(q==''||h.s.includes(q)||h.r.includes(q)){
+   jam+=Number(h.m);
+   let d=document.createElement('div');
+   d.className='item';
+   d.innerHTML=`${h.s} به ${h.r}<br><small>${h.m} ${h.c} - ${h.tarikh||''}</small><br><small>فرستنده: ${h.sp||'-'} | گیرنده: ${h.rp||'-'}</small>`;
+   list.appendChild(d);
+  }
+ });
+ document.getElementById('total').textContent='جمع کل: '+jam+' | تعداد: '+havaleha.length;
 }
-function del(i){data.splice(i,1);localStorage.setItem('havaleh',JSON.stringify(data));show();}
-show();
+render();
 </script>
 </body>
 </html>
