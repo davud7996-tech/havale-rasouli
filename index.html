@@ -61,13 +61,19 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:12px;bo
 .msg.other{background:#fff;border:1px solid #ddd}
 .msg img{width:100%;border-radius:10px;margin-top:6px}
 .msg small{display:block;font-size:10px;opacity:.7;margin-top:4px}
+.acc-row{border:1px solid #e3e8e0;border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff;font-size:14px}
+.acc-top{display:flex;justify-content:space-between;align-items:center}
+.acc-person{font-weight:bold;color:#0D3B2E}
+.acc-amt{font-weight:bold}
+.acc-in{color:#166845}.acc-out{color:#b3261e}
+.chip{display:inline-block;background:#E8F5E2;color:#0D3B2E;border-radius:20px;padding:4px 12px;margin:3px;font-size:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><div class="logo"><div class="ic">⇄</div><div><b>حواله رسولی</b><br><small>حواله میان ایران و افغانستان</small></div></div><button class="btn-green" onclick="document.getElementById('loginCard').scrollIntoView()">حساب مشتری</button></header>
 <div class="card" style="text-align:center"><button class="mainBtn" onclick="shareApp()">اشتراک‌گذاری برنامه ↗</button><div class="small">این لینک را برای مشتری بفرست تا برنامه را نصب کند</div></div>
-<nav><button id="m_home" class="active" onclick="switchTab('home')">خانه</button><button id="m_track" onclick="switchTab('track')">پیگیری حواله</button><button id="m_chat" onclick="switchTab('chat')">پیام‌ها</button><button id="m_manage" onclick="switchTab('manage')">پنل مدیریت</button></nav>
+<nav><button id="m_home" class="active" onclick="switchTab('home')">خانه</button><button id="m_track" onclick="switchTab('track')">پیگیری حواله</button><button id="m_chat" onclick="switchTab('chat')">پیام‌ها</button><button id="m_manage" onclick="switchTab('manage')">پنل مدیریت</button><button id="m_acc" onclick="switchTab('acc')">حسابداری</button></nav>
 <div class="hero"><div class="badge">● نسخه رسمی</div><h1>حواله بین ایران<br><span>و افغانستان</span></h1><p>درخواست حواله را ثبت کنید، وضعیت آن را پیگیری کنید و با روند ارسال و دریافت آشنا شوید.</p><div class="hero-btns"><button class="btn-lime" onclick="switchTab('home')">← ثبت درخواست حواله</button><button class="btn-outline" onclick="switchTab('track')">پیگیری حواله</button></div><div class="small" style="color:#D6F39A">● افغانستان AF ⇄ ایران IR ●</div></div>
 <div id="app">
 <div class="userBar"><span id="userName">مهمان</span><button id="logoutBtn" style="display:none" onclick="logout()">خروج</button></div>
@@ -86,6 +92,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:12px;bo
 <div id="track" class="page"><div class="card"><h3 style="margin:0">پیگیری حواله 🔒</h3><div class="small">کد پیگیری را بزن تا فاکتور بیاید.</div><input id="searchM" placeholder="کد پیگیری مثل RS-..." oninput="renderAll()"></div><div id="trackList"></div></div>
 <div id="chat" class="page"><div class="card"><h3 style="margin:0">پیام خصوصی به مدیران 💬</h3><div class="small">هر مشتری فقط گفت‌وگوی خودش را می‌بیند. عکس هم می‌شود فرستاد.</div><div id="chatManagerBox" style="display:none"><div class="small">گفت‌وگو با مشتری:</div><select id="chatThread" onchange="renderChat()"></select></div><div id="chatList" class="chatBox"></div><textarea id="chatText" rows="2" placeholder="پیام بنویس..."></textarea><input type="file" id="chatImg" accept="image/*"><button class="mainBtn" onclick="sendChat()">ارسال پیام</button></div></div>
 <div id="manage" class="page"><div class="card"><h3 style="margin:0">پنل مدیریت 🛡</h3><div class="small">فقط دو مدیر. مشتری این‌جا را نمی‌بیند.</div><div style="font-weight:bold;margin-top:8px;font-size:14px">مدیران: فیروز احمد شامیری ، محمد داوود رسولی</div><input id="search" placeholder="جست‌وجو نام یا کد..." oninput="renderAll()"><select id="filter" onchange="renderAll()"><option value="all">همه</option><option value="not">تأییدنشده</option><option value="done">تأییدشده</option></select><button class="mainBtn" onclick="renderAll()">به‌روزرسانی فهرست</button><div class="totalBox" id="total"></div></div><div id="manageList"></div></div>
+<div id="acc" class="page"><div class="card"><h3 style="margin:0">حسابداری مدیران 🧾</h3><div class="small">فقط دو مدیر می‌بینند. واریز احمد و بقیه اشخاص این‌جا ثبت می‌شود.</div><input id="accPerson" placeholder="نام شخص مثلا احمد"><input id="accAmount" type="number" placeholder="مبلغ"><select id="accType"><option value="in">واریز به حساب ✅</option><option value="out">برداشت از حساب ➖</option></select><input id="accDesc" placeholder="توضیح مثلا حواله نقدی (اختیاری)"><button class="mainBtn" onclick="addAcc()">ثبت در حسابداری</button><input id="accSearch" placeholder="جست‌وجو نام شخص..." oninput="renderAcc()"><div class="totalBox" id="accTotal"></div></div><div id="accList"></div></div>
 </div>
 </div>
 <div id="storyView"><div class="storyBox"><div id="storyContent"></div><div style="display:flex;gap:8px;padding:12px"><button class="ok" onclick="closeStory()">بستن</button><button id="storyDel" class="no" onclick="delStory()">حذف</button></div></div></div>
@@ -102,6 +109,8 @@ let msgs=JSON.parse(localStorage.getItem('havale_msgs')||'[]');
 let users=JSON.parse(localStorage.getItem('havale_users')||'{}');
 let currentUser=JSON.parse(localStorage.getItem('havale_user')||'null');
 let curIdx=0;
+let accs=JSON.parse(localStorage.getItem('havale_acc')||'[]');
+function saveAcc(){localStorage.setItem('havale_acc',JSON.stringify(accs));}
 function normE(e){return (e||'').trim().toLowerCase();}
 function save(){localStorage.setItem('havales',JSON.stringify(havales));}
 function saveStories(){localStorage.setItem('havale_stories',JSON.stringify(stories));}
@@ -109,13 +118,14 @@ function saveMsgs(){localStorage.setItem('havale_msgs',JSON.stringify(msgs));}
 function saveUsers(){localStorage.setItem('havale_users',JSON.stringify(users));}
 function mkCode(){return 'RS-'+Math.random().toString(16).slice(2,10).toUpperCase().padEnd(8,'0');}
 function switchTab(n){
-if(!currentUser && (n==='chat'||n==='manage')){alert('برای پیام و مدیریت اول با ایمیل وارد شو');document.getElementById('loginCard').scrollIntoView();return;}
-if(n==='manage' && !(currentUser&&currentUser.isManager)){alert('پنل مدیریت فقط برای دو مدیر است');return;}
+if(!currentUser && (n==='chat'||n==='manage'||n==='acc')){alert('برای پیام، مدیریت و حسابداری اول با ایمیل وارد شو');document.getElementById('loginCard').scrollIntoView();return;}
+if((n==='manage'||n==='acc') && !(currentUser&&currentUser.isManager)){alert('این بخش فقط برای دو مدیر است');return;}
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(n).classList.add('active');
-['m_home','m_track','m_chat','m_manage'].forEach(id=>{let e=document.getElementById(id);if(e)e.classList.remove('active')});
+['m_home','m_track','m_chat','m_manage','m_acc'].forEach(id=>{let e=document.getElementById(id);if(e)e.classList.remove('active')});
 let b=document.getElementById('m_'+n);if(b)b.classList.add('active');
 if(n==='chat')renderChat();
+if(n==='acc')renderAcc();
 }
 function doEmailLogin(){
 let em=normE(document.getElementById('email').value);
@@ -138,7 +148,7 @@ currentUser={email:em,name:nm,isManager:false};
 }
 }
 localStorage.setItem('havale_user',JSON.stringify(currentUser));
-showApp();renderAll();renderStories();renderChat();
+showApp();renderAll();renderStories();renderChat();renderAcc();
 }
 function logout(){localStorage.removeItem('havale_user');location.reload();}
 function showApp(){
@@ -163,6 +173,38 @@ renderAll();
 }
 function sendHavale(i){if(!currentUser||!currentUser.isManager)return alert('فقط مدیر');havales[i].sent=true;save();renderAll();}
 function delHavale(i){if(!currentUser||!currentUser.isManager)return alert('فقط مدیر');if(!confirm('رد / حذف شود؟'))return;havales.splice(i,1);save();renderAll();}
+function addAcc(){
+if(!currentUser||!currentUser.isManager)return alert('حسابداری فقط برای دو مدیر است');
+let p=(document.getElementById('accPerson').value||'').trim();
+let a=document.getElementById('accAmount').value;
+let ty=document.getElementById('accType').value;
+let d=(document.getElementById('accDesc').value||'').trim();
+if(!p||!a)return alert('نام شخص و مبلغ لازم است');
+accs.unshift({person:p,amount:Number(a),type:ty,desc:d,date:new Date().toLocaleDateString('fa-IR'),t:Date.now(),by:currentUser.name});
+saveAcc();
+document.getElementById('accPerson').value='';document.getElementById('accAmount').value='';document.getElementById('accDesc').value='';
+renderAcc();
+}
+function delAcc(i){if(!currentUser||!currentUser.isManager)return alert('فقط مدیر');if(!confirm('این سند پاک شود؟'))return;accs.splice(i,1);saveAcc();renderAcc();}
+function renderAcc(){
+let box=document.getElementById('accList');if(!box)return;box.innerHTML='';
+let tot=document.getElementById('accTotal');
+if(!currentUser||!currentUser.isManager){box.innerHTML='<div class="small">حسابداری فقط برای دو مدیر است 🛡</div>';if(tot)tot.textContent='';return;}
+let q=((document.getElementById('accSearch')||{}).value||'').trim();
+let list=accs.filter(a=>!q||(a.person||'').includes(q)||(a.desc||'').includes(q));
+let sumIn=0,sumOut=0;let per={};
+accs.forEach(a=>{let v=Number(a.amount||0);if(a.type==='out')sumOut+=v;else sumIn+=v;per[a.person]=(per[a.person]||0)+(a.type==='out'?-v:v);});
+if(tot)tot.innerHTML='واریز: '+sumIn.toLocaleString('fa-IR')+' | برداشت: '+sumOut.toLocaleString('fa-IR')+' | مانده: '+(sumIn-sumOut).toLocaleString('fa-IR');
+let chips=Object.keys(per).map(k=>'<span class="chip">'+k+': '+per[k].toLocaleString('fa-IR')+'</span>').join('');
+if(chips)box.innerHTML+='<div class="card" style="margin:0 0 8px">'+chips+'</div>';
+if(!list.length){box.innerHTML+='<div class="small">هنوز سندی نیست - مثلا احمد را ثبت کن</div>';return;}
+list.slice(0,100).forEach(a=>{
+let i=accs.indexOf(a);
+let cls=a.type==='out'?'acc-out':'acc-in';
+let t2=a.type==='out'?'برداشت ➖':'واریز ✅';
+box.innerHTML+='<div class="acc-row"><div class="acc-top"><span class="acc-person">'+a.person+'</span><span class="acc-amt '+cls+'">'+Number(a.amount||0).toLocaleString('fa-IR')+'</span></div><div style="color:#5a6d64;font-size:13px;margin:4px 0">'+t2+(a.desc?' • '+a.desc:'')+'</div><div style="display:flex;justify-content:space-between;font-size:12px;color:#7a8a83"><span>'+(a.date||'')+' • '+a.by+'</span><button class="no" style="flex:none;padding:4px 14px" onclick="delAcc('+i+')">حذف</button></div></div>';
+});
+}
 function pushStory(t,img){stories.unshift({id:Date.now(),text:t,img:img||'',by:currentUser.name,t:Date.now()});saveStories();document.getElementById('storyText').value='';document.getElementById('storyImg').value='';renderStories();}
 function addStory(){if(!(currentUser&&currentUser.isManager))return alert('فقط مدیر می‌تواند استوری بگذارد');let t=document.getElementById('storyText').value.trim();let f=document.getElementById('storyImg').files[0];if(!t&&!f)return alert('متن یا عکس بگذار');if(f){readImg(f,url=>pushStory(t,url));}else pushStory(t,'');}
 function readImg(f,cb){let r=new FileReader();r.onload=e=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas');let w=im.width,h=im.height,m=720;if(w>m){h=h*m/w;w=m;}c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);cb(c.toDataURL('image/jpeg',0.7));};im.src=e.target.result;};r.readAsDataURL(f);}
@@ -171,8 +213,59 @@ function openStory(id){curIdx=stories.findIndex(s=>s.id==id);showStory();}
 function showStory(){let s=stories[curIdx];if(!s)return closeStory();document.getElementById('storyContent').innerHTML=(s.img?'<img src="'+s.img+'">':'')+'<div style="padding:16px"><div style="font-size:16px;line-height:1.9">'+(s.text||'')+'</div><div class="small">'+s.by+' • '+new Date(s.t).toLocaleDateString('fa-IR')+'</div></div>';document.getElementById('storyDel').style.display=(currentUser&&currentUser.isManager)?'block':'none';document.getElementById('storyView').style.display='flex';}
 function delStory(){if(!confirm('حذف شود؟'))return;stories.splice(curIdx,1);saveStories();renderStories();closeStory();}
 function closeStory(){document.getElementById('storyView').style.display='none';}
-function card(h,i,forManage){let st=h.sent?'<span class="status">تأیید شده</span>':'<span class="status wait">در انتظار</span>';let btns=h.sent?'<div class="f-btns"><button class="ok">تأیید شد ✓</button></div>':'<div class="f-btns"><button class="ok" onclick="sendHavale('+i+')">تأیید</button><button class="no" onclick="delHavale('+i+')">رد درخواست</button></div>';if(!forManage){btns=h.sent?'<div class="f-btns"><button class="ok">ارسال شد ✓</button></div>':'<div class="small" style="padding:8px">در حال پردازش</div>';}let checker=(currentUser&&currentUser.isManager)?currentUser.name:'مدیریت رسولی';return '<div class="factor"><div class="f-top"><span class="code">'+(h.code||'RS-')+'</span>'+st+'</div><div class="f-row"><span>جهت انتقال</span><b>'+(h.dir||'ایران به افغانستان')+'</b></div><div class="f-row"><span>مبلغ ارسالی</span><b>'+h.amount+'</b></div><div class="f-row"><span>نام گیرنده</span><b>'+h.receiver+'</b></div><div class="f-row"><span>نام فرستنده</span><b>'+h.sender+'</b></div><div class="f-row"><span>نرخ تومان به افغانی</span><b>'+(h.rate||h.afghani||h.toman||'-')+'</b></div><div class="f-row"><span>بررسی‌کننده</span><b>'+checker+'</b></div></div>'+btns+'<div class="f-btns"><button class="ok" style="background:#0D3B2E;color:#fff" onclick="shareFactor('+i+')">اشتراک‌گذاری فاکتور ↗</button></div></div>';}
-function shareFactor(i){let h=havales[i];let txt='حواله رسولی\nکد پیگیری: '+(h.code||'')+'\nجهت: '+(h.dir||'')+'\nفرستنده: '+h.sender+'\nگیرنده: '+h.receiver+'\nمبلغ: '+h.amount+'\nنرخ تومان به افغانی: '+(h.rate||'-')+'\nوضعیت: '+(h.sent?'تایید شد':'در انتظار');if(navigator.share){navigator.share({title:'فاکتور '+(h.code||''),text:txt}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alert('متن فاکتور کپی شد - در واتساپ یا تلگرام بچسبان'));}else{prompt('کپی کن:',txt);}}
+function card(h,i,forManage){let st=h.sent?'<span class="status">تأیید شده</span>':'<span class="status wait">در انتظار</span>';let btns=h.sent?'<div class="f-btns"><button class="ok">تأیید شد ✓</button></div>':'<div class="f-btns"><button class="ok" onclick="sendHavale('+i+')">تأیید</button><button class="no" onclick="delHavale('+i+')">رد درخواست</button></div>';if(!forManage){btns=h.sent?'<div class="f-btns"><button class="ok">ارسال شد ✓</button></div>':'<div class="small" style="padding:8px">در حال پردازش</div>';}let checker=(currentUser&&currentUser.isManager)?currentUser.name:'مدیریت رسولی';return '<div class="factor"><div class="f-top"><span class="code">'+(h.code||'RS-')+'</span>'+st+'</div><div class="f-row"><span>جهت انتقال</span><b>'+(h.dir||'ایران به افغانستان')+'</b></div><div class="f-row"><span>مبلغ ارسالی</span><b>'+h.amount+'</b></div><div class="f-row"><span>نام گیرنده</span><b>'+h.receiver+'</b></div><div class="f-row"><span>نام فرستنده</span><b>'+h.sender+'</b></div><div class="f-row"><span>نرخ تومان به افغانی</span><b>'+(h.rate||h.afghani||h.toman||'-')+'</b></div><div class="f-row"><span>بررسی‌کننده</span><b>'+checker+'</b></div></div>'+btns+'<div class="f-btns"><button class="ok" style="background:#0D3B2E;color:#fff" onclick="shareFactor('+i+')">اشتراک‌گذاری عکس فاکتور 🖼️</button></div></div>';}
+function factorText(h){return 'حواله رسولی\nکد پیگیری: '+(h.code||'')+'\nجهت: '+(h.dir||'')+'\nفرستنده: '+h.sender+'\nگیرنده: '+h.receiver+'\nمبلغ: '+h.amount+'\nنرخ تومان به افغانی: '+(h.rate||'-')+'\nوضعیت: '+(h.sent?'تایید شد':'در انتظار');}
+function makeFactorCanvas(h){
+let W=800,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
+x.fillStyle='#F4F5EE';x.fillRect(0,0,W,H);
+x.fillStyle='#0D3B2E';x.beginPath();x.roundRect(0,0,W,250,28);x.fill();
+x.fillStyle='#D6F39A';x.font='bold 52px tahoma';x.textAlign='center';x.fillText('حواله رسولی',W/2,90);
+x.fillStyle='#d9e8df';x.font='28px tahoma';x.fillText('حواله میان ایران و افغانستان',W/2,140);
+x.fillStyle='#D6F39A';x.font='24px tahoma';x.fillText('● نسخه رسمی ●',W/2,185);
+x.fillStyle='#fff';x.beginPath();x.roundRect(24,274,W-48,H-400,26);x.fill();
+x.strokeStyle='#e3e8e0';x.lineWidth=2;x.stroke();
+let y=350;
+x.textAlign='right';
+function row(label,val,bold){
+x.fillStyle='#7a8a83';x.font='26px tahoma';x.fillText(label,W-50,y);
+x.fillStyle='#10231B';x.font=(bold?'bold ':'')+'30px tahoma';x.fillText(String(val==null||val==='' ?'-':val),W-50,y+42);
+x.strokeStyle='#eee';x.lineWidth=1;x.beginPath();x.moveTo(50,y+62);x.lineTo(W-50,y+62);x.stroke();
+y+=108;
+}
+x.fillStyle='#0D3B2E';x.font='bold 30px tahoma';x.fillText('کد پیگیری: '+(h.code||''),W-50,y);y+=20;
+x.fillStyle=h.sent?'#166845':'#8a6d00';x.font='bold 28px tahoma';
+x.textAlign='left';x.fillText(h.sent?'✓ تایید شد':'⏳ در انتظار',50,y);x.textAlign='right';y+=70;
+row('جهت انتقال',(h.dir||'ایران به افغانستان'));
+row('مبلغ ارسالی',h.amount,true);
+row('نام فرستنده',h.sender);
+row('نام گیرنده',h.receiver);
+row('نرخ تومان به افغانی',(h.rate||'-'));
+row('بررسی‌کننده',((currentUser&&currentUser.isManager)?currentUser.name:'مدیریت رسولی'));
+x.fillStyle='#0D3B2E';x.beginPath();x.roundRect(0,H-110,W,110,0);x.fill();
+x.fillStyle='#D6F39A';x.font='26px tahoma';x.textAlign='center';x.fillText('davud7996-tech.github.io/havale-rasouli',W/2,H-45);
+return c;
+}
+function shareFactor(i){
+let h=havales[i];if(!h)return alert('فاکتور پیدا نشد');
+let txt=factorText(h);
+let c=makeFactorCanvas(h);
+c.toBlob(async function(blob){
+if(!blob){alert(txt);return;}
+try{
+let file=new File([blob],'factor-'+(h.code||'RS')+'.png',{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+await navigator.share({files:[file],title:'فاکتور '+(h.code||''),text:txt});return;
+}
+}catch(e){}
+try{
+if(navigator.share){await navigator.share({title:'فاکتور '+(h.code||''),text:txt});}else{throw 0;}
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='factor-'+(h.code||'RS')+'.png';document.body.appendChild(a);a.click();a.remove();
+}catch(e){
+let a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='factor-'+(h.code||'RS')+'.png';document.body.appendChild(a);a.click();a.remove();
+alert('عکس فاکتور دانلود شد - در واتساپ یا تلگرام بفرست 🖼️');
+}
+},'image/png');
+}
 function renderAll(){
 let hl=document.getElementById('homeList');hl.innerHTML='';
 let ml=document.getElementById('manageList');ml.innerHTML='';
@@ -261,7 +354,7 @@ box.scrollTop=box.scrollHeight;
 }
 function chatBubble(m,me){return '<div class="msg '+(me?'me':'other')+'"><b style="font-size:12px">'+m.by+'</b><div>'+(m.text||'')+'</div>'+(m.img?'<img src="'+m.img+'">':'')+'<small>'+new Date(m.t).toLocaleString('fa-IR')+'</small></div>';}
 function shareApp(){let url=location.href;let txt='برنامه حواله رسولی\n'+url;if(navigator.share){navigator.share({title:'حواله رسولی',text:txt,url:url}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alert('لینک برنامه کپی شد - در واتساپ یا تلگرام بچسبان'));}else{prompt('لینک برنامه را کپی کن:',url);}}
-if(currentUser)showApp();renderAll();renderStories();renderChat();
+if(currentUser)showApp();renderAll();renderStories();renderChat();renderAcc();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 
 // ===== اتصال رسمی به سرور (Firebase) =====
@@ -282,7 +375,7 @@ try{
   }
 }catch(e){ USE_FIREBASE=false; }
 if(USE_FIREBASE){
-  save=function(){}; saveStories=function(){}; saveMsgs=function(){}; saveUsers=function(){};
+  save=function(){}; saveStories=function(){}; saveMsgs=function(){}; saveUsers=function(){}; saveAcc=function(){};
   currentUser=null;
   let usersByEmail={};
   auth.onAuthStateChanged(async (u)=>{
@@ -322,6 +415,22 @@ if(USE_FIREBASE){
     msgs=Object.entries(v).map(([k,o])=>{o._key=k; return o;}).sort((a,b)=>(a.t||0)-(b.t||0));
     renderChat();
   });
+  db.ref('accountings').on('value',s=>{
+    let v=s.val()||{};
+    accs=Object.entries(v).map(([k,o])=>{o._key=k; return o;}).sort((a,b)=>(b.t||0)-(a.t||0));
+    renderAcc();
+  });
+  window.addAcc=function(){
+    if(!currentUser||!currentUser.isManager) return alert('حسابداری فقط برای دو مدیر است');
+    let p=(document.getElementById('accPerson').value||'').trim();
+    let a=document.getElementById('accAmount').value;
+    let ty=document.getElementById('accType').value;
+    let d=(document.getElementById('accDesc').value||'').trim();
+    if(!p||!a) return alert('نام شخص و مبلغ لازم است');
+    db.ref('accountings').push({person:p,amount:Number(a),type:ty,desc:d,date:new Date().toLocaleDateString('fa-IR'),t:Date.now(),by:currentUser.name});
+    document.getElementById('accPerson').value='';document.getElementById('accAmount').value='';document.getElementById('accDesc').value='';
+  };
+  window.delAcc=function(i){ if(!confirm('این سند پاک شود؟')) return; let a=accs[i]; if(!a) return; if(a._key) db.ref('accountings/'+a._key).remove(); else {accs.splice(i,1);renderAcc();} };
   db.ref('users').on('value',s=>{
     let v=s.val()||{};
     usersByEmail={};
