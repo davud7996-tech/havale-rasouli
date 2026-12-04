@@ -7,16 +7,16 @@
   "display": "standalone",
   "dir": "rtl",
   "lang": "fa",
-  "background_color": "#0f0f0f",
-  "theme_color": "#ff6a00",
+  "background_color": "#0D3B2E",
+  "theme_color": "#0D3B2E",
   "icons": [
     {
-      "src": "file_0000000021a881f6b403e3dd6372d071.png",
+      "src": "icon-192-1796341389311-1.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "file_00000000e52481f69a577f713af68278.png",
+      "src": "icon-512-1796341395147-2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
