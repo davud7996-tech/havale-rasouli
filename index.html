@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حواله رسولی | حواله میان ایران و افغانستان</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="file_0000000021a881f6b403e3dd6372d071.png">
-<link rel="apple-touch-icon" href="file_0000000021a881f6b403e3dd6372d071.png">
+<link rel="icon" href="icon-192-1796341389311-1.png">
+<link rel="apple-touch-icon" href="icon-192-1796341389311-1.png">
 <meta name="theme-color" content="#0D3B2E">
 <style>
 *{box-sizing:border-box}
@@ -62,7 +62,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:12px;bo
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo"><div class="ic">⇄</div><div><b>حواله رسولی</b><br><small>حواله میان ایران و افغانستان</small></div></div><button class="btn-green" onclick="document.getElementById('loginCard').scrollIntoView()">حساب مشتری</button></header>
+<header><div class="logo"><div class="ic">⇄</div><div><b>حواله رسولی</b><br><small>حواله میان ایران و افغانستان</small></div></div><button class="btn-green" onclick="document.getElementById('loginCard').scrollIntoView()">حساب مشتری</button></header><div class="card" style="text-align:center"><button class="mainBtn" onclick="shareApp()">اشتراک‌گذاری برنامه ↗</button><div class="small">این لینک را برای مشتری بفرست تا برنامه را نصب کند</div></div>
 <nav><button id="m_home" class="active" onclick="switchTab('home')">خانه</button><button id="m_track" onclick="switchTab('track')">پیگیری حواله</button><button id="m_chat" onclick="switchTab('chat')">پیام‌ها</button><button id="m_manage" onclick="switchTab('manage')">پنل مدیریت</button></nav>
 <div class="hero"><div class="badge">● نسخه رسمی</div><h1>حواله بین ایران<br><span>و افغانستان</span></h1><p>درخواست حواله را ثبت کنید، وضعیت آن را پیگیری کنید و با روند ارسال و دریافت آشنا شوید.</p><div class="hero-btns"><button class="btn-lime" onclick="switchTab('home')">← ثبت درخواست حواله</button><button class="btn-outline" onclick="switchTab('track')">پیگیری حواله</button></div><div class="small" style="color:#D6F39A">● افغانستان AF ⇄ ایران IR ●</div></div>
 <div id="app">
@@ -112,8 +112,9 @@ function pushChat(t,img,toPhone){let m={id:Date.now(),phone:toPhone||currentUser
 function sendChat(){if(!currentUser)return alert('اول وارد شو');let t=chatText.value.trim();let f=chatImg.files[0];if(!t&&!f)return alert('پیام یا عکس بگذار');let toPh=null;if(currentUser.isManager){toPh=chatThread.value;if(!toPh)return alert('اول یک مشتری را انتخاب کن');}if(f){readImg(f,url=>pushChat(t,url,toPh));}else pushChat(t,'',toPh);}
 function renderChat(){let box=document.getElementById('chatList');if(!box)return;box.innerHTML='';let mgrBox=document.getElementById('chatManagerBox');if(!currentUser){box.innerHTML='<div class="small">اول وارد شو تا پیام بفرستی</div>';return;}if(currentUser.isManager){mgrBox.style.display='block';let phones=[...new Set(msgs.map(m=>m.phone))];let th=document.getElementById('chatThread');let cur=th.value;th.innerHTML='';if(!phones.length)th.innerHTML='<option value="">هنوز پیامی نیست</option>';phones.forEach(p=>{let o=document.createElement('option');o.value=p;o.textContent=p+' - '+(msgs.find(m=>m.phone==p)||{}).name||p;th.appendChild(o);});if(cur&&phones.includes(cur))th.value=cur;let sel=th.value;if(!sel){box.innerHTML='<div class="small">هنوز مشتری پیامی نداده</div>';return;}msgs.filter(m=>m.phone==sel).forEach(m=>{box.innerHTML+=chatBubble(m,currentUser.name==m.name);});}else{mgrBox.style.display='none';let mine=msgs.filter(m=>m.phone==currentUser.phone);if(!mine.length)box.innerHTML='<div class="small">سلام! پیام یا عکس بفرست، مدیر جواب می‌دهد</div>';mine.forEach(m=>{let me=m.from=='customer';box.innerHTML+=chatBubble(m,me);});}box.scrollTop=box.scrollHeight;}
 function chatBubble(m,me){return '<div class="msg '+(me?'me':'other')+'"><b style="font-size:12px">'+m.name+'</b><div>'+(m.text||'')+'</div>'+(m.img?'<img src="'+m.img+'">':'')+'<small>'+new Date(m.t).toLocaleString('fa-IR')+'</small></div>';}
-if(currentUser)showApp();renderAll();renderStories();renderChat();
+function shareApp(){let url=location.href;let txt='برنامه حواله رسولی\n'+url;if(navigator.share){navigator.share({title:'حواله رسولی',text:txt,url:url}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alert('لینک برنامه کپی شد - در واتساپ یا تلگرام بچسبان'));}else{prompt('لینک برنامه را کپی کن:',url);}}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+if(currentUser)showApp();renderAll();renderStories();renderChat();
 </script>
 </body>
 </html>
