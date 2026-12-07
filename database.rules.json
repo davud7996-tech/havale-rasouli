@@ -47,7 +47,10 @@
         "t": {
           ".validate": "newData.isNumber()"
         }
-      }
+      },
+      ".indexOn": [
+        "customerEmail"
+      ]
     },
     "accountings": {
       ".read": "auth != null && auth.token.admin == true",
