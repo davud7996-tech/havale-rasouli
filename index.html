@@ -8,6 +8,7 @@
 <link rel="icon" href="icon-192-1796341389311-1.png">
 <link rel="apple-touch-icon" href="icon-192-1796341389311-1.png">
 <meta name="theme-color" content="#0D3B2E">
+<meta name="description" content="صرافی محمد داوود رسولی و فیروز احمد شامیری | حواله پول به افغانستان در کمترین زمان | تماس 09138625133">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -67,13 +68,40 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:12px;bo
 .acc-amt{font-weight:bold}
 .acc-in{color:#166845}.acc-out{color:#b3261e}
 .chip{display:inline-block;background:#E8F5E2;color:#0D3B2E;border-radius:20px;padding:4px 12px;margin:3px;font-size:12px}
+
+/* === بروزرسانی: تماس و عکس مدیر === */
+.contact-bar{background:#0D3B2E;color:#fff;border-radius:16px;padding:12px 14px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.contact-bar .num{direction:ltr;font-weight:bold;font-size:19px;letter-spacing:.5px;color:#D6F39A}
+.contact-bar small{color:#d9e8df;font-size:12px}
+.call-btns{display:flex;gap:8px;flex-wrap:wrap}
+.call-btns a{flex:1;min-width:130px;text-align:center;border-radius:12px;padding:11px 14px;font-weight:bold;font-size:14px;text-decoration:none}
+.btn-call{background:#D6F39A;color:#0D3B2E}
+.btn-wa{background:#fff;color:#0D3B2E;border:1px solid #D6F39A}
+.manager-card{background:#fff;border-radius:20px;padding:14px;margin-top:14px;display:flex;gap:12px;align-items:center}
+.manager-card img{width:110px;height:130px;object-fit:cover;object-position:top center;border-radius:14px;flex-shrink:0;border:2px solid #0D3B2E}
+.manager-card h3{margin:0 0 4px;font-size:15px;color:#0D3B2E}
+.manager-card p{margin:0;font-size:12.5px;color:#5a6d64;line-height:1.9}
+.manager-card .pnum{direction:ltr;display:inline-block;font-weight:bold;color:#0D3B2E;font-size:16px}
+.footer-contact{background:#0D3B2E;color:#fff;border-radius:20px;padding:18px;margin-top:14px;text-align:center}
+.footer-contact .big{direction:ltr;font-size:26px;font-weight:bold;color:#D6F39A;letter-spacing:1px}
+.float-call{position:fixed;bottom:12px;left:12px;right:12px;display:flex;gap:8px;z-index:50;max-width:480px;margin:0 auto}
+.float-call a{flex:1;text-align:center;padding:13px;border-radius:14px;font-weight:bold;text-decoration:none;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.float-call .fc-call{background:#166845;color:#fff}
+.float-call .fc-wa{background:#D6F39A;color:#0D3B2E}
+@media(min-width:600px){.float-call{display:none}}
+@media(max-width:480px){header{flex-wrap:wrap;gap:8px;padding:10px}.logo b{font-size:14px}.btn-green{padding:8px 10px!important;font-size:12px}.manager-card img{width:92px;height:112px}.contact-bar{text-align:center;justify-content:center}.contact-bar .num{font-size:21px}}
+body{padding-bottom:70px}
+@media(min-width:600px){body{padding-bottom:40px}}
+
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo"><div class="ic">⇄</div><div><b>حواله رسولی</b><br><small>حواله میان ایران و افغانستان</small></div></div><button class="btn-green" onclick="document.getElementById('loginCard').scrollIntoView()">حساب مشتری</button></header>
+<header><div class="logo"><div class="ic">⇄</div><div><b>حواله رسولی</b><br><small>حواله میان ایران و افغانستان</small></div></div><div style="display:flex;gap:6px"><a href="tel:+989138625133" class="btn-green" style="text-decoration:none;background:#D6F39A;color:#0D3B2E;font-weight:bold" dir="ltr">📞 09138625133</a><button class="btn-green" onclick="document.getElementById('loginCard').scrollIntoView()">حساب مشتری</button></div></header>
 <div class="card" style="text-align:center"><button class="mainBtn" onclick="shareApp()">اشتراک‌گذاری برنامه ↗</button><div class="small">این لینک را برای مشتری بفرست تا برنامه را نصب کند</div></div>
 <nav><button id="m_home" class="active" onclick="switchTab('home')">خانه</button><button id="m_track" onclick="switchTab('track')">پیگیری حواله</button><button id="m_chat" onclick="switchTab('chat')">پیام‌ها</button><button id="m_manage" onclick="switchTab('manage')">پنل مدیریت</button><button id="m_acc" onclick="switchTab('acc')">حسابداری</button></nav>
+<div class="contact-bar"><div><small>صرافی محمد داوود رسولی و فیروز احمد شامیری — تماس مستقیم</small><div class="num">0913 862 5133</div></div><div class="call-btns"><a class="btn-call" href="tel:+989138625133">📞 تماس فوری</a><a class="btn-wa" href="https://wa.me/989138625133" target="_blank">واتساپ</a></div></div>
+<div class="manager-card"><img src="manager.jpg" alt="مدیریت صرافی رسولی"><div><h3>مدیریت صرافی: محمد داوود رسولی</h3><p>حواله پول به افغانستان در کمترین زمان • خرید و فروش ارز • خدمات ارزی<br>برای ثبت حواله و استعلام نرخ مستقیم زنگ بزنید: <span class="pnum">09138625133</span></p></div></div>
 <div class="hero"><div class="badge">● نسخه رسمی</div><h1>حواله بین ایران<br><span>و افغانستان</span></h1><p>درخواست حواله را ثبت کنید، وضعیت آن را پیگیری کنید و با روند ارسال و دریافت آشنا شوید.</p><div class="hero-btns"><button class="btn-lime" onclick="switchTab('home')">← ثبت درخواست حواله</button><button class="btn-outline" onclick="switchTab('track')">پیگیری حواله</button></div><div class="small" style="color:#D6F39A">● افغانستان AF ⇄ ایران IR ●</div></div>
 <div id="app">
 <div class="userBar"><span id="userName">مهمان</span><button id="logoutBtn" style="display:none" onclick="logout()">خروج</button></div>
@@ -95,6 +123,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:12px;bo
 <div id="acc" class="page"><div class="card"><h3 style="margin:0">حسابداری مدیران 🧾</h3><div class="small">فقط دو مدیر می‌بینند. واریز احمد و بقیه اشخاص این‌جا ثبت می‌شود.</div><input id="accPerson" placeholder="نام شخص مثلا احمد"><input id="accAmount" type="number" placeholder="مبلغ"><select id="accType"><option value="in">واریز به حساب ✅</option><option value="out">برداشت از حساب ➖</option></select><input id="accDesc" placeholder="توضیح مثلا حواله نقدی (اختیاری)"><button class="mainBtn" onclick="addAcc()">ثبت در حسابداری</button><input id="accSearch" placeholder="جست‌وجو نام شخص..." oninput="renderAcc()"><div class="totalBox" id="accTotal"></div></div><div id="accList"></div></div>
 </div>
 </div>
+<div class="footer-contact"><div style="font-size:15px;font-weight:bold">همین حالا تماس بگیرید 📞</div><div style="font-size:12px;color:#d9e8df;margin:6px 0">حواله به افغانستان • خرید و فروش ارز • مشاوره رایگان</div><div class="big">0913 862 5133</div><div class="call-btns" style="margin-top:10px"><a class="btn-call" href="tel:+989138625133">تماس</a><a class="btn-wa" href="https://wa.me/989138625133" target="_blank">واتساپ</a><a class="btn-wa" href="sms:+989138625133">پیامک</a></div><div style="font-size:11px;color:#9db5a8;margin-top:8px">صرافی محمد داوود رسولی و فیروز احمد شامیری</div></div>
+<div class="float-call"><a class="fc-call" href="tel:+989138625133">📞 تماس: 09138625133</a><a class="fc-wa" href="https://wa.me/989138625133">واتساپ</a></div>
 <div id="storyView"><div class="storyBox"><div id="storyContent"></div><div style="display:flex;gap:8px;padding:12px"><button class="ok" onclick="closeStory()">بستن</button><button id="storyDel" class="no" onclick="delStory()">حذف</button></div></div></div>
 <script>
 // دو حساب مخصوص مدیریت - خصوصی، جایی نشان داده نمی شود
