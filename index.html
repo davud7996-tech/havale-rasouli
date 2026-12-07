@@ -117,7 +117,7 @@ body{padding-bottom:70px}
 <div id="home" class="page active">
 <div class="card"><h3 style="margin:0">استوری مدیران 📱</h3><div class="small">اطلاعیه و نرخ روز این‌جا گذاشته می‌شود - ۲۴ ساعت می‌ماند</div><div id="storyRow" class="storyRow"></div><div id="storyForm" style="display:none"><textarea id="storyText" rows="2" placeholder="متن استوری مثلا نرخ امروز..."></textarea><input type="file" id="storyImg" accept="image/*"><button class="mainBtn" onclick="addStory()">انتشار استوری</button></div></div>
 <div class="card" id="formCard"><h3 style="margin:0">ثبت درخواست حواله</h3><div class="small">فقط مدیر می‌تواند ثبت کند.</div><select id="direction"><option>ایران به افغانستان</option><option>افغانستان به ایران</option></select><input id="sender" placeholder="نام فرستنده"><input id="receiver" placeholder="نام گیرنده"><input id="amount" type="number" placeholder="مبلغ ارسالی"><input id="rate" type="number" placeholder="نرخ تومان به افغانی"><button class="mainBtn" onclick="addHavale()">ثبت حواله</button></div><div id="homeList"></div></div>
-<div id="track" class="page"><div class="card"><h3 style="margin:0">پیگیری حواله 🔒</h3><div class="small">کد پیگیری را بزن تا فاکتور بیاید.</div><input id="searchM" placeholder="کد پیگیری مثل RS-..." oninput="renderAll()"></div><div id="trackList"></div></div>
+<div id="track" class="page"><div class="card"><h3 style="margin:0">پیگیری حواله 🔒</h3><div class="small">کد پیگیری را بزن تا فاکتور بیاید.</div><input id="searchM" placeholder="کد پیگیری مثل RS-..." oninput="searchCustomerHavales()"></div><div id="trackList"></div></div>
 <div id="chat" class="page"><div class="card"><h3 style="margin:0">پیام خصوصی به مدیران 💬</h3><div class="small">هر مشتری فقط گفت‌وگوی خودش را می‌بیند. عکس هم می‌شود فرستاد.</div><div id="chatManagerBox" style="display:none"><div class="small">گفت‌وگو با مشتری:</div><select id="chatThread" onchange="renderChat()"></select></div><div id="chatList" class="chatBox"></div><textarea id="chatText" rows="2" placeholder="پیام بنویس..."></textarea><input type="file" id="chatImg" accept="image/*"><button class="mainBtn" onclick="sendChat()">ارسال پیام</button></div></div>
 <div id="manage" class="page"><div class="card"><h3 style="margin:0">پنل مدیریت 🛡</h3><div class="small">فقط دو مدیر. مشتری این‌جا را نمی‌بیند.</div><div style="font-weight:bold;margin-top:8px;font-size:14px">مدیران: فیروز احمد شامیری ، محمد داوود رسولی</div><input id="search" placeholder="جست‌وجو نام یا کد..." oninput="renderAll()"><select id="filter" onchange="renderAll()"><option value="all">همه</option><option value="not">تأییدنشده</option><option value="done">تأییدشده</option></select><button class="mainBtn" onclick="renderAll()">به‌روزرسانی فهرست</button><div class="totalBox" id="total"></div></div><div id="manageList"></div></div>
 <div id="acc" class="page"><div class="card"><h3 style="margin:0">حسابداری مدیران 🧾</h3><div class="small">فقط دو مدیر می‌بینند. واریز احمد و بقیه اشخاص این‌جا ثبت می‌شود.</div><input id="accPerson" placeholder="نام شخص مثلا احمد"><input id="accAmount" type="number" placeholder="مبلغ"><select id="accType"><option value="in">واریز به حساب ✅</option><option value="out">برداشت از حساب ➖</option></select><input id="accDesc" placeholder="توضیح مثلا حواله نقدی (اختیاری)"><button class="mainBtn" onclick="addAcc()">ثبت در حسابداری</button><input id="accSearch" placeholder="جست‌وجو نام شخص..." oninput="renderAcc()"><div class="totalBox" id="accTotal"></div></div><div id="accList"></div></div>
@@ -130,14 +130,14 @@ body{padding-bottom:70px}
 // دو حساب مخصوص مدیریت - خصوصی، جایی نشان داده نمی شود
 // رمزها را بعدا عوض کن و به کسی نده
 const MANAGERS=[
-{name:'فیروز احمد شامیری',email:'firooz@havale.app',pass:'Firooz1234'},
-{name:'محمد داوود رسولی',email:'davoud@havale.app',pass:'Davoud1234'}
+{name:'فیروز احمد شامیری',email:'firooz@havale.app'},
+{name:'محمد داوود رسولی',email:'davoud@havale.app'}
 ];
 let havales=JSON.parse(localStorage.getItem('havales')||'[]');
 let stories=JSON.parse(localStorage.getItem('havale_stories')||'[]');
 let msgs=JSON.parse(localStorage.getItem('havale_msgs')||'[]');
 let users=JSON.parse(localStorage.getItem('havale_users')||'{}');
-let currentUser=JSON.parse(localStorage.getItem('havale_user')||'null');
+let currentUser=null;
 let curIdx=0;
 let accs=JSON.parse(localStorage.getItem('havale_acc')||'[]');
 function saveAcc(){localStorage.setItem('havale_acc',JSON.stringify(accs));}
@@ -146,7 +146,9 @@ function save(){localStorage.setItem('havales',JSON.stringify(havales));}
 function saveStories(){localStorage.setItem('havale_stories',JSON.stringify(stories));}
 function saveMsgs(){localStorage.setItem('havale_msgs',JSON.stringify(msgs));}
 function saveUsers(){localStorage.setItem('havale_users',JSON.stringify(users));}
-function mkCode(){return 'RS-'+Math.random().toString(16).slice(2,10).toUpperCase().padEnd(8,'0');}
+function mkCode(){const b=new Uint8Array(12);crypto.getRandomValues(b);return 'RS-'+Array.from(b,x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();}
+function escapeHTML(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeImageData(v){return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(v||''))?v:'';}
 function switchTab(n){
 if(!currentUser && (n==='chat'||n==='manage'||n==='acc')){alert('برای پیام، مدیریت و حسابداری اول با ایمیل وارد شو');document.getElementById('loginCard').scrollIntoView();return;}
 if((n==='manage'||n==='acc') && !(currentUser&&currentUser.isManager)){alert('این بخش فقط برای دو مدیر است');return;}
@@ -162,23 +164,8 @@ let em=normE(document.getElementById('email').value);
 let pw=document.getElementById('upass').value;
 let nm=document.getElementById('uname').value.trim();
 if(!em||em.indexOf('@')<0)return alert('ایمیل درست را بنویس');
-if(!pw||pw.length<4)return alert('رمز حداقل ۴ حرف باشد');
-let m=MANAGERS.find(x=>x.email.toLowerCase()===em);
-if(m){
-if(pw!==m.pass)return alert('رمز مدیر اشتباه است');
-currentUser={email:em,name:m.name,isManager:true};
-}else{
-if(users[em]){
-if(users[em].pass!==pw)return alert('رمز اشتباه است');
-currentUser={email:em,name:users[em].name,isManager:false};
-}else{
-if(!nm)return alert('بار اول اسمت را هم بنویس تا حسابت ساخته شود');
-users[em]={name:nm,pass:pw};saveUsers();
-currentUser={email:em,name:nm,isManager:false};
-}
-}
-localStorage.setItem('havale_user',JSON.stringify(currentUser));
-showApp();renderAll();renderStories();renderChat();renderAcc();
+if(!pw||pw.length<6)return alert('رمز حداقل ۶ حرف باشد');
+alert('ورود امن فقط از طریق اتصال Firebase امکان‌پذیر است.');
 }
 function logout(){localStorage.removeItem('havale_user');location.reload();}
 function showApp(){
@@ -225,25 +212,25 @@ let list=accs.filter(a=>!q||(a.person||'').includes(q)||(a.desc||'').includes(q)
 let sumIn=0,sumOut=0;let per={};
 accs.forEach(a=>{let v=Number(a.amount||0);if(a.type==='out')sumOut+=v;else sumIn+=v;per[a.person]=(per[a.person]||0)+(a.type==='out'?-v:v);});
 if(tot)tot.innerHTML='واریز: '+sumIn.toLocaleString('fa-IR')+' | برداشت: '+sumOut.toLocaleString('fa-IR')+' | مانده: '+(sumIn-sumOut).toLocaleString('fa-IR');
-let chips=Object.keys(per).map(k=>'<span class="chip">'+k+': '+per[k].toLocaleString('fa-IR')+'</span>').join('');
+let chips=Object.keys(per).map(k=>'<span class="chip">'+escapeHTML(k)+': '+per[k].toLocaleString('fa-IR')+'</span>').join('');
 if(chips)box.innerHTML+='<div class="card" style="margin:0 0 8px">'+chips+'</div>';
 if(!list.length){box.innerHTML+='<div class="small">هنوز سندی نیست - مثلا احمد را ثبت کن</div>';return;}
 list.slice(0,100).forEach(a=>{
 let i=accs.indexOf(a);
 let cls=a.type==='out'?'acc-out':'acc-in';
 let t2=a.type==='out'?'برداشت ➖':'واریز ✅';
-box.innerHTML+='<div class="acc-row"><div class="acc-top"><span class="acc-person">'+a.person+'</span><span class="acc-amt '+cls+'">'+Number(a.amount||0).toLocaleString('fa-IR')+'</span></div><div style="color:#5a6d64;font-size:13px;margin:4px 0">'+t2+(a.desc?' • '+a.desc:'')+'</div><div style="display:flex;justify-content:space-between;font-size:12px;color:#7a8a83"><span>'+(a.date||'')+' • '+a.by+'</span><button class="no" style="flex:none;padding:4px 14px" onclick="delAcc('+i+')">حذف</button></div></div>';
+box.innerHTML+='<div class="acc-row"><div class="acc-top"><span class="acc-person">'+escapeHTML(a.person)+'</span><span class="acc-amt '+cls+'">'+Number(a.amount||0).toLocaleString('fa-IR')+'</span></div><div style="color:#5a6d64;font-size:13px;margin:4px 0">'+t2+(a.desc?' • '+escapeHTML(a.desc):'')+'</div><div style="display:flex;justify-content:space-between;font-size:12px;color:#7a8a83"><span>'+escapeHTML(a.date||'')+' • '+escapeHTML(a.by)+'</span><button class="no" style="flex:none;padding:4px 14px" onclick="delAcc('+i+')">حذف</button></div></div>';
 });
 }
 function pushStory(t,img){stories.unshift({id:Date.now(),text:t,img:img||'',by:currentUser.name,t:Date.now()});saveStories();document.getElementById('storyText').value='';document.getElementById('storyImg').value='';renderStories();}
 function addStory(){if(!(currentUser&&currentUser.isManager))return alert('فقط مدیر می‌تواند استوری بگذارد');let t=document.getElementById('storyText').value.trim();let f=document.getElementById('storyImg').files[0];if(!t&&!f)return alert('متن یا عکس بگذار');if(f){readImg(f,url=>pushStory(t,url));}else pushStory(t,'');}
 function readImg(f,cb){let r=new FileReader();r.onload=e=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas');let w=im.width,h=im.height,m=720;if(w>m){h=h*m/w;w=m;}c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);cb(c.toDataURL('image/jpeg',0.7));};im.src=e.target.result;};r.readAsDataURL(f);}
-function renderStories(){stories=stories.filter(s=>Date.now()-s.t<24*3600*1000);saveStories();let row=document.getElementById('storyRow');row.innerHTML='';let isM=currentUser&&currentUser.isManager;document.getElementById('storyForm').style.display=isM?'block':'none';if(!stories.length)row.innerHTML='<div class="small">هنوز استوری نیست</div>';stories.forEach(s=>{let d=document.createElement('div');d.className='storyItem';let inner=s.img?'<img src="'+s.img+'">':((s.text||'').slice(0,1)||'•');d.innerHTML='<div class="storyCircle" onclick="openStory('+s.id+')">'+inner+'</div><div style="font-size:11px">'+s.by.split(' ')[0]+'</div>';row.appendChild(d);});}
+function renderStories(){stories=stories.filter(s=>Date.now()-s.t<24*3600*1000);let row=document.getElementById('storyRow');row.innerHTML='';let isM=currentUser&&currentUser.isManager;document.getElementById('storyForm').style.display=isM?'block':'none';if(!stories.length)row.innerHTML='<div class="small">هنوز استوری نیست</div>';stories.forEach((s,i)=>{let d=document.createElement('div');d.className='storyItem';let circle=document.createElement('div');circle.className='storyCircle';circle.addEventListener('click',()=>{curIdx=i;showStory();});const img=safeImageData(s.img);if(img){let el=document.createElement('img');el.src=img;circle.appendChild(el);}else circle.textContent=(s.text||'').slice(0,1)||'•';let name=document.createElement('div');name.style.fontSize='11px';name.textContent=String(s.by||'مدیر').split(' ')[0];d.append(circle,name);row.appendChild(d);});}
 function openStory(id){curIdx=stories.findIndex(s=>s.id==id);showStory();}
-function showStory(){let s=stories[curIdx];if(!s)return closeStory();document.getElementById('storyContent').innerHTML=(s.img?'<img src="'+s.img+'">':'')+'<div style="padding:16px"><div style="font-size:16px;line-height:1.9">'+(s.text||'')+'</div><div class="small">'+s.by+' • '+new Date(s.t).toLocaleDateString('fa-IR')+'</div></div>';document.getElementById('storyDel').style.display=(currentUser&&currentUser.isManager)?'block':'none';document.getElementById('storyView').style.display='flex';}
+function showStory(){let s=stories[curIdx];if(!s)return closeStory();let box=document.getElementById('storyContent');box.textContent='';const img=safeImageData(s.img);if(img){let el=document.createElement('img');el.src=img;box.appendChild(el);}let wrap=document.createElement('div');wrap.style.padding='16px';let body=document.createElement('div');body.style.cssText='font-size:16px;line-height:1.9';body.textContent=s.text||'';let meta=document.createElement('div');meta.className='small';meta.textContent=(s.by||'مدیر')+' • '+new Date(Number(s.t)||Date.now()).toLocaleDateString('fa-IR');wrap.append(body,meta);box.appendChild(wrap);document.getElementById('storyDel').style.display=(currentUser&&currentUser.isManager)?'block':'none';document.getElementById('storyView').style.display='flex';}
 function delStory(){if(!confirm('حذف شود؟'))return;stories.splice(curIdx,1);saveStories();renderStories();closeStory();}
 function closeStory(){document.getElementById('storyView').style.display='none';}
-function card(h,i,forManage){let st=h.sent?'<span class="status">تأیید شده</span>':'<span class="status wait">در انتظار</span>';let btns=h.sent?'<div class="f-btns"><button class="ok">تأیید شد ✓</button></div>':'<div class="f-btns"><button class="ok" onclick="sendHavale('+i+')">تأیید</button><button class="no" onclick="delHavale('+i+')">رد درخواست</button></div>';if(!forManage){btns=h.sent?'<div class="f-btns"><button class="ok">ارسال شد ✓</button></div>':'<div class="small" style="padding:8px">در حال پردازش</div>';}let checker=(currentUser&&currentUser.isManager)?currentUser.name:'مدیریت رسولی';return '<div class="factor"><div class="f-top"><span class="code">'+(h.code||'RS-')+'</span>'+st+'</div><div class="f-row"><span>جهت انتقال</span><b>'+(h.dir||'ایران به افغانستان')+'</b></div><div class="f-row"><span>مبلغ ارسالی</span><b>'+h.amount+'</b></div><div class="f-row"><span>نام گیرنده</span><b>'+h.receiver+'</b></div><div class="f-row"><span>نام فرستنده</span><b>'+h.sender+'</b></div><div class="f-row"><span>نرخ تومان به افغانی</span><b>'+(h.rate||h.afghani||h.toman||'-')+'</b></div><div class="f-row"><span>بررسی‌کننده</span><b>'+checker+'</b></div></div>'+btns+'<div class="f-btns"><button class="ok" style="background:#0D3B2E;color:#fff" onclick="shareFactor('+i+')">اشتراک‌گذاری عکس فاکتور 🖼️</button></div></div>';}
+function card(h,i,forManage){let st=h.sent?'<span class="status">تأیید شده</span>':'<span class="status wait">در انتظار</span>';let btns=h.sent?'<div class="f-btns"><button class="ok">تأیید شد ✓</button></div>':'<div class="f-btns"><button class="ok" onclick="sendHavale('+i+')">تأیید</button><button class="no" onclick="delHavale('+i+')">رد درخواست</button></div>';if(!forManage){btns=h.sent?'<div class="f-btns"><button class="ok">ارسال شد ✓</button></div>':'<div class="small" style="padding:8px">در حال پردازش</div>';}let checker=(currentUser&&currentUser.isManager)?currentUser.name:'مدیریت رسولی';return '<div class="factor"><div class="f-top"><span class="code">'+escapeHTML(h.code||'RS-')+'</span>'+st+'</div><div class="f-row"><span>جهت انتقال</span><b>'+escapeHTML(h.dir||'ایران به افغانستان')+'</b></div><div class="f-row"><span>مبلغ ارسالی</span><b>'+escapeHTML(h.amount)+'</b></div><div class="f-row"><span>نام گیرنده</span><b>'+escapeHTML(h.receiver)+'</b></div><div class="f-row"><span>نام فرستنده</span><b>'+escapeHTML(h.sender)+'</b></div><div class="f-row"><span>نرخ تومان به افغانی</span><b>'+escapeHTML(h.rate||h.afghani||h.toman||'-')+'</b></div><div class="f-row"><span>بررسی‌کننده</span><b>'+escapeHTML(checker)+'</b></div></div>'+btns+'<div class="f-btns"><button class="ok" style="background:#0D3B2E;color:#fff" onclick="shareFactor('+i+')">اشتراک‌گذاری عکس فاکتور 🖼️</button></div></div>';}
 function factorText(h){return 'حواله رسولی\nکد پیگیری: '+(h.code||'')+'\nجهت: '+(h.dir||'')+'\nفرستنده: '+h.sender+'\nگیرنده: '+h.receiver+'\nمبلغ: '+h.amount+'\nنرخ تومان به افغانی: '+(h.rate||'-')+'\nوضعیت: '+(h.sent?'تایید شد':'در انتظار');}
 function makeFactorCanvas(h){
 let W=800,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
@@ -382,10 +369,10 @@ mine.forEach(m=>{let me=m.from==='customer';box.innerHTML+=chatBubble(m,me);});
 }
 box.scrollTop=box.scrollHeight;
 }
-function chatBubble(m,me){return '<div class="msg '+(me?'me':'other')+'"><b style="font-size:12px">'+m.by+'</b><div>'+(m.text||'')+'</div>'+(m.img?'<img src="'+m.img+'">':'')+'<small>'+new Date(m.t).toLocaleString('fa-IR')+'</small></div>';}
+function chatBubble(m,me){const img=safeImageData(m.img);return '<div class="msg '+(me?'me':'other')+'"><b style="font-size:12px">'+escapeHTML(m.by)+'</b><div>'+escapeHTML(m.text)+'</div>'+(img?'<img src="'+img+'">':'')+'<small>'+new Date(Number(m.t)||Date.now()).toLocaleString('fa-IR')+'</small></div>';}
 function shareApp(){let url=location.href;let txt='برنامه حواله رسولی\n'+url;if(navigator.share){navigator.share({title:'حواله رسولی',text:txt,url:url}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alert('لینک برنامه کپی شد - در واتساپ یا تلگرام بچسبان'));}else{prompt('لینک برنامه را کپی کن:',url);}}
-if(currentUser)showApp();renderAll();renderStories();renderChat();renderAcc();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+currentUser=null;renderAll();renderStories();renderChat();renderAcc();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
 // ===== اتصال رسمی به سرور (Firebase) =====
 const firebaseConfig = {
@@ -404,14 +391,18 @@ try{
     auth=firebase.auth(); db=firebase.database(); USE_FIREBASE=true;
   }
 }catch(e){ USE_FIREBASE=false; }
+if(!USE_FIREBASE){document.getElementById('loginCard').insertAdjacentHTML('beforeend','<p class="small" role="alert">اتصال امن به سرور برقرار نیست. ورود و عملیات غیرفعال است.</p>');}
 if(USE_FIREBASE){
   save=function(){}; saveStories=function(){}; saveMsgs=function(){}; saveUsers=function(){}; saveAcc=function(){};
   currentUser=null;
   let usersByEmail={};
+  let dataListenersBound=false;
   auth.onAuthStateChanged(async (u)=>{
     if(u){
       let em=(u.email||'').toLowerCase();
-      let m=MANAGERS.find(x=>x.email.toLowerCase()===em);
+      const tokenInfo=await u.getIdTokenResult(true);
+      const isAdmin=tokenInfo.claims.admin===true;
+      let m=isAdmin?MANAGERS.find(x=>x.email.toLowerCase()===em):null;
       let nm=m?m.name:em.split('@')[0];
       try{
         let s=await db.ref('users/'+u.uid).once('value');
@@ -419,9 +410,19 @@ if(USE_FIREBASE){
         if(v&&v.name) nm=v.name;
         else if(!m){ let nn=(document.getElementById('uname').value||'').trim(); if(nn) nm=nn; await db.ref('users/'+u.uid).set({name:nm,email:em}); }
       }catch(e){}
-      currentUser={uid:u.uid,email:em,name:nm,isManager:!!m};
-      localStorage.setItem('havale_user',JSON.stringify(currentUser));
+      currentUser={uid:u.uid,email:em,name:nm,isManager:isAdmin};
       showApp(); renderAll(); renderStories(); renderChat();
+      if(!dataListenersBound){
+        dataListenersBound=true;
+        if(isAdmin){
+          db.ref('havales').on('value',s=>{let v=s.val()||{};havales=Object.entries(v).map(([k,o])=>{o._key=k;return o;}).sort((a,b)=>(b.t||0)-(a.t||0));renderAll();});
+          db.ref('messages').on('value',s=>{let v=s.val()||{};msgs=Object.entries(v).map(([k,o])=>{o._key=k;return o;}).sort((a,b)=>(a.t||0)-(b.t||0));renderChat();});
+          db.ref('accountings').on('value',s=>{let v=s.val()||{};accs=Object.entries(v).map(([k,o])=>{o._key=k;return o;}).sort((a,b)=>(b.t||0)-(a.t||0));renderAcc();});
+          db.ref('users').on('value',s=>{let v=s.val()||{};usersByEmail={};Object.values(v).forEach(x=>{if(x&&x.email)usersByEmail[x.email.toLowerCase()]=x.name;});window._usersByEmail=usersByEmail;renderChat();});
+        }else{
+          db.ref('messages').orderByChild('customerEmail').equalTo(em).on('value',s=>{let v=s.val()||{};msgs=Object.entries(v).map(([k,o])=>{o._key=k;return o;}).sort((a,b)=>(a.t||0)-(b.t||0));renderChat();});
+        }
+      }
     }else{
       currentUser=null; localStorage.removeItem('havale_user');
       document.getElementById('loginCard').style.display='block';
@@ -430,26 +431,17 @@ if(USE_FIREBASE){
       renderAll(); renderStories(); renderChat();
     }
   });
-  db.ref('havales').on('value',s=>{
-    let v=s.val()||{};
-    havales=Object.entries(v).map(([k,o])=>{o._key=k; return o;}).sort((a,b)=>(b.t||0)-(a.t||0));
-    renderAll();
-  });
-  db.ref('stories').on('value',s=>{
-    let v=s.val()||{};
-    stories=Object.entries(v).map(([k,o])=>{o._key=k; return o;}).sort((a,b)=>(b.t||0)-(a.t||0));
-    renderStories();
-  });
-  db.ref('messages').on('value',s=>{
-    let v=s.val()||{};
-    msgs=Object.entries(v).map(([k,o])=>{o._key=k; return o;}).sort((a,b)=>(a.t||0)-(b.t||0));
-    renderChat();
-  });
-  db.ref('accountings').on('value',s=>{
-    let v=s.val()||{};
-    accs=Object.entries(v).map(([k,o])=>{o._key=k; return o;}).sort((a,b)=>(b.t||0)-(a.t||0));
-    renderAcc();
-  });
+  db.ref('stories').on('value',s=>{let v=s.val()||{};stories=Object.entries(v).map(([k,o])=>{o._key=k;return o;}).sort((a,b)=>(b.t||0)-(a.t||0));renderStories();});
+  window.searchCustomerHavales=function(){
+    const code=(document.getElementById('searchM').value||'').trim().toUpperCase();
+    if(!currentUser){havales=[];renderAll();return;}
+    if(currentUser.isManager){renderAll();return;}
+    if(!code){havales=[];renderAll();return;}
+    if(!/^RS-[A-F0-9]{8,24}$/.test(code)){havales=[];renderAll();return;}
+    db.ref('havales').orderByChild('code').equalTo(code).once('value')
+      .then(s=>{const v=s.val()||{};havales=Object.entries(v).map(([k,o])=>{o._key=k;return o;});renderAll();})
+      .catch(()=>{havales=[];renderAll();alert('پیگیری فقط پس از ورود مشتری امکان‌پذیر است.');});
+  };
   window.addAcc=function(){
     if(!currentUser||!currentUser.isManager) return alert('حسابداری فقط برای دو مدیر است');
     let p=(document.getElementById('accPerson').value||'').trim();
@@ -461,13 +453,6 @@ if(USE_FIREBASE){
     document.getElementById('accPerson').value='';document.getElementById('accAmount').value='';document.getElementById('accDesc').value='';
   };
   window.delAcc=function(i){ if(!confirm('این سند پاک شود؟')) return; let a=accs[i]; if(!a) return; if(a._key) db.ref('accountings/'+a._key).remove(); else {accs.splice(i,1);renderAcc();} };
-  db.ref('users').on('value',s=>{
-    let v=s.val()||{};
-    usersByEmail={};
-    Object.values(v).forEach(u=>{ if(u&&u.email) usersByEmail[u.email.toLowerCase()]=u.name; });
-    window._usersByEmail=usersByEmail;
-    renderChat();
-  });
   window.doEmailLogin=async function(){
     let em=normE(document.getElementById('email').value);
     let pw=document.getElementById('upass').value;
@@ -479,8 +464,9 @@ if(USE_FIREBASE){
       await auth.signInWithEmailAndPassword(em,pw);
     }catch(e){
       if(e.code==='auth/user-not-found'||e.code==='auth/invalid-credential'){
-        if(!m && !nm) return alert('بار اول اسمت را هم بنویس تا حسابت ساخته شود');
-        try{ let c=await auth.createUserWithEmailAndPassword(em,pw); await db.ref('users/'+c.user.uid).set({name:m?m.name:nm,email:em}); }
+        if(m) return alert('حساب مدیر باید از قبل توسط مالک Firebase ساخته و با مجوز مدیر فعال شده باشد. ثبت‌نام عمومی مدیر بسته است.');
+        if(!nm) return alert('بار اول اسمت را هم بنویس تا حسابت ساخته شود');
+        try{ let c=await auth.createUserWithEmailAndPassword(em,pw); await db.ref('users/'+c.user.uid).set({name:nm,email:em}); }
         catch(e2){ return alert('خطا: '+e2.message); }
       }else if(e.code==='auth/wrong-password'){ return alert('رمز اشتباه است'); }
       else{ return alert('خطا: '+e.message); }
@@ -507,7 +493,8 @@ if(USE_FIREBASE){
   };
   window.delStory=function(){ if(!confirm('حذف شود؟')) return; let s=stories[curIdx]; if(s&&s._key) db.ref('stories/'+s._key).remove(); closeStory(); };
   window.pushChat=function(t,img,customerEmail){
-    db.ref('messages').push({customerEmail:customerEmail,name:currentUser.name,text:t,img:img||'',from:currentUser.isManager?'manager':'customer',by:currentUser.name,byUid:currentUser.uid||'',t:Date.now()});
+    const target=currentUser.isManager?customerEmail:currentUser.email;
+    db.ref('messages').push({customerEmail:target,name:currentUser.name,text:t,img:safeImageData(img)||'',from:currentUser.isManager?'manager':'customer',by:currentUser.name,byUid:currentUser.uid||'',t:Date.now()});
     document.getElementById('chatText').value='';document.getElementById('chatImg').value='';
   };
   let _origRenderChat=renderChat;
